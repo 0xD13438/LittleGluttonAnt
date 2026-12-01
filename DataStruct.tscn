@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://3fotccgqln3w"]
+
+[ext_resource type="Script" uid="uid://cqn2yuy3pp5rq" path="res://GameManager.cs" id="1_nix05"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w1qhh"]
+
+[sub_resource type="Sky" id="Sky_uqv50"]
+sky_material = SubResource("ShaderMaterial_w1qhh")
+
+[sub_resource type="Environment" id="Environment_jre5i"]
+background_mode = 2
+sky = SubResource("Sky_uqv50")
+ambient_light_color = Color(0.2, 0.2, 0.2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8jovo"]
+size = Vector3(128, 1, 128)
+
+[node name="GameManager" type="Node3D" unique_id=569823194]
+script = ExtResource("1_nix05")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1468499302]
+transform = Transform3D(1, 0, 0, 0, 0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 64, 100, 100)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=184963534]
+transform = Transform3D(0.8660254, 0.35355338, 0.35355338, 0, 0.70710677, -0.70710677, -0.5, 0.6123724, 0.6123724, 0, 0, 0)
+light_energy = 16.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1096110517]
+environment = SubResource("Environment_jre5i")
+
+[node name="TerrainMultiMesh" type="MultiMeshInstance3D" parent="." unique_id=1678971887]
+
+[node name="Entities" type="Node3D" parent="." unique_id=2050616777]
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1288585025]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=191874854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=240924815]
+shape = SubResource("BoxShape3D_8jovo")
