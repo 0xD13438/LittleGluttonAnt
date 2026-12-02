@@ -1,3 +1,42 @@
-# Godot 4+ specific ignores
+# ============================================================
+#  Godot 4（C# 项目）的 .gitignore
+#  原则：只提交"人写的、需要版本管理的"文件；
+#        引擎 / IDE / 编译器生成的东西全部忽略，需要时本地重新生成。
+# ============================================================
+
+# ---------- Godot 引擎 ----------
+# 导入缓存、着色器缓存、mono 的临时 bin/obj 全都塞在这个目录里（体积大、可再生成）
 .godot/
+
+# Android 构建产物
 /android/
+
+# 由 CSV 自动生成的翻译文件
+*.translation
+
+# C# 运行时崩溃日志
+mono_crash.*.json
+
+# ---------- .NET / C# ----------
+# dotnet build / dotnet publish 的输出
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userprefs
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 其它临时文件 ----------
+*.log
+*.tmp

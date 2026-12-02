@@ -9,7 +9,7 @@ namespace LittleGluttonAnt.Map
     public class WorldGenerator
     {
         public const int WORLD_SIZE = 128;
-        public const float MIN_HEIGHT = -4f;
+        public const float MIN_HEIGHT = -8f;
         public const float MAX_HEIGHT = 24f;
         public const float WATER_LEVEL = 0f;
         public const float GRASS_THRESHOLD = 0.58f;
@@ -88,7 +88,7 @@ namespace LittleGluttonAnt.Map
                         // 水面上放荷叶
                         if (rng.NextDouble() < 0.05)
                         {
-                            map[x, y] = new WorldNode(x, y, 0.0f, NodeType.LILYPAD);
+                            map[x, y] = new WorldNode(x, y, WATER_LEVEL + 0.1f, NodeType.LILYPAD);
                         }
                     }
                 }

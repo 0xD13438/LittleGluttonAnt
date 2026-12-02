@@ -29,6 +29,7 @@ namespace LittleGluttonAnt.Util
         public void insert(T item)
         {
             // 如果字典里已经有这个元素，在寻路里通常意味着你需要更新它的优先级，而不是重复插入
+            // （updatePriority 现在返回 bool；这里元素必然在堆里，所以忽略返回值是安全的）
             if (itemIndexMap.ContainsKey(item))
             {
                 updatePriority(item);
@@ -74,19 +75,31 @@ namespace LittleGluttonAnt.Util
             return count > 0 ? heap[1] : default(T);
         }
 
-        public void updatePriority(T item)
+        /// <summary>
+        /// 尝试把"已经在堆里"的元素按新优先级重新排位（decrease-key）。
+        /// </summary>
+        /// <returns>
+        /// true  = 元素在堆里，已按新值调好位置；
+        /// false = 元素不在堆里（已经被 pop 掉，或从来没 insert 过）——
+        ///         调用方必须自己决定怎么处理，不要假设它一定成功。
+        /// </returns>
+        public bool updatePriority(T item)
         {
-            if (!itemIndexMap.TryGetValue(item, out int index)) return;
+            // 【B2 修正】原来这里直接 return，调用方无法感知"这次更新没生效"。
+            // 在 A* 里，这意味着"对已关闭节点发现的更优代价被静默丢弃"，
+            // 一旦路径不是最优，根本查不到原因。现在把结果返回给调用方。
+            if (!itemIndexMap.TryGetValue(item, out int index)) return false;
 
-            // 【关键修复】如果 T 是值类型，必须把新值覆盖进数组
+            // 如果 T 是值类型，必须把新值覆盖进数组
             heap[index] = item;
 
-            // 尝试上浮，如果没动过，再尝试下沉
+            // 优先级变高 → 往上浮；没动过说明可能变低了 → 再试着往下沉
             int newIndex = SiftUp(index);
             if (newIndex == index)
             {
                 SiftDown(index);
             }
+            return true;
         }
 
         public void Remove(T item)

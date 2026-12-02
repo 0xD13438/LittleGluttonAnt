@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace LittleGluttonAnt.Map
 {
@@ -37,7 +35,7 @@ namespace LittleGluttonAnt.Map
                     cost += 1.0f;
                     break;
                 case NodeType.WATER:
-                    cost += 4.0f;
+                    cost += 8.0f;
                     break;
                 case NodeType.LILYPAD:
                     cost += 0.0f;
@@ -47,7 +45,8 @@ namespace LittleGluttonAnt.Map
                     break;
             }
             //不同节点代价：
-            //地面0.0f，草地1.0f（因为草地走得慢），水面4.0f（因为要游过去），荷叶0.0f（和地面一样），陷阱默认不可走
+            //地面0.0f，草地1.0f（因为草地走得慢），水面8.0f（水里 2 tick 才走一格，还要提防溺水），
+            //荷叶0.0f（和地面一样），陷阱默认不可走
             if (isNodeNearType(world, NodeType.TRAP, node.XPos, node.YPos)) { cost += 4.0f; }
             //陷阱周围加4.0f代价，蚂蚁会趋向于避开陷阱
             if (isNodeNearType(world, NodeType.WATER, node.XPos, node.YPos) &&
@@ -77,7 +76,7 @@ namespace LittleGluttonAnt.Map
             {
                 return float.PositiveInfinity;
             }
-            return getNodeCost(world, next) + getHightCost(world, from, next) + 1.0f;
+            return getNodeCost(world, next) + getHightCost(from, next) + 1.0f;
         }
         private static bool isNodeNearType(World world, NodeType type, int XPos, int YPos)
         {
@@ -102,37 +101,45 @@ namespace LittleGluttonAnt.Map
 
             return isXNearby || isYNearby;
         }
-        private static float getHightCost(World world, WorldNode from, WorldNode next)
+
+        /// <summary>
+        /// 相邻两格之间的高度代价：上坡按 1.0 倍，下坡按 1.5 倍。
+        ///
+        /// 【修正】原来这里对"目标格是水面"有一个特判 cost = |from.hight|。
+        /// 那是"按水深计价"的思路，但本项目根本不存水深 —— 所有水格的高度都是
+        /// WATER_LEVEL(0)，荷叶是 WATER_LEVEL + 0.1。所以那个特判实际算出来的是
+        /// "岸边到水面的落差"，而且取了绝对值之后永远走"上坡"分支（x1.0），
+        /// 和走陆地时的"下坡更贵（x1.5）"自相矛盾。
+        ///
+        /// 现在统一成一句：代价 = 目标格高度 - 当前格高度。
+        /// 水面和荷叶只是高度不同的普通表面，入水/出水的代价自然等于真实高差；
+        /// 从高岸跳进水里也会和其它下坡一样被算作"落差"，和摔落伤害的判定口径一致。
+        ///
+        /// 注：from / next 是否属于本世界由调用方 getPathCost 已经校验过，
+        /// 这里不重复校验（那是热路径，每次校验要走两次 getWorldNode）。
+        /// </summary>
+        private static float getHightCost(WorldNode from, WorldNode next)
         {
-            if (!world.isNodeInThisWorld(from) || !world.isNodeInThisWorld(next))
-            {
-                throw new ArgumentException("The node is not in the world.");
-            }
-            float cost;
-            if (next.type == NodeType.WATER)
-            {
-                cost = Math.Abs(from.hight);
-            }
-            else
-            {
-                cost = next.hight - from.hight;
-            }
-            return cost >= 0.0f ? Math.Abs(cost) : Math.Abs(cost) * 1.5f;
+            float cost = next.hight - from.hight;
+
+            // 上坡：cost >= 0，按 1.0 倍
+            // 下坡：cost <  0，按 1.5 倍（鼓励蚂蚁绕开陡坡，间接对应"摔落会掉血"的风险）
+            return cost >= 0.0f ? cost : -cost * 1.5f;
         }
+
+        /// <summary>
+        /// 这一格是否"紧挨着食物"（含自己这一格）。
+        ///
+        /// 【B8】原来这里是遍历 world.foodPos 的 10 个槽位、逐个数曼哈顿距离。
+        /// 而这个方法在 A* 的热路径上：每扩展一个节点、每看一个邻居都要问一次。
+        /// 现在改成查 World 里的 bool 网格：一次数组下标，O(1)。
+        /// 语义完全等价 —— "曼哈顿距离 <= 1" 就是"自己 + 上下左右四格"。
+        ///
+        /// 注：node 是否属于本世界由 getNodeCost 已经校验过，这里不重复校验。
+        /// </summary>
         private static bool isNearFood(World world, WorldNode node)
         {
-            if (!world.isNodeInThisWorld(node))
-            {
-                throw new ArgumentException("The node is not in the world.");
-            }
-            for (int i = 0; i < world.foodPos.Length; i++)
-            {
-                if (world.getManhattanDistance((node.XPos, node.YPos), world.foodPos[i]) <= 1)
-                {
-                    return true;
-                }
-            }
-            return false;
+            return world.IsFoodNear((node.XPos, node.YPos));
         }
     }
     public class WayNode : IComparable<WayNode>, IEquatable<WayNode>
