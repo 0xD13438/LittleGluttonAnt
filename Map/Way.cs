@@ -78,6 +78,14 @@ namespace LittleGluttonAnt.Map
             }
             return getNodeCost(world, next) + getHightCost(from, next) + 1.0f;
         }
+        /// <summary>
+        /// 检查某个节点是否在某种节点旁边
+        /// </summary>
+        /// <param name="world"></param>
+        /// <param name="type"></param>
+        /// <param name="XPos"></param>
+        /// <param name="YPos"></param>
+        /// <returns></returns>
         private static bool isNodeNearType(World world, NodeType type, int XPos, int YPos)
         {
             bool isXNearby = false;
@@ -103,14 +111,14 @@ namespace LittleGluttonAnt.Map
         }
 
         /// <summary>
-        /// 相邻两格之间的高度代价：上坡按 1.0 倍，下坡按 1.5 倍。
+        /// 相邻两格之间的高度代价：上坡按 1.0 倍，下坡按 1.5 倍
         /// </summary>
         private static float getHightCost(WorldNode from, WorldNode next)
         {
             float cost = next.hight - from.hight;
 
-            // 上坡：cost >= 0，按 1.0 倍
-            // 下坡：cost <  0，按 1.5 倍（鼓励蚂蚁绕开陡坡，间接对应"摔落会掉血"的风险）
+            // 上坡：cost>=0，按1.0倍
+            // 下坡：cost<0，按1.5倍
             return cost >= 0.0f ? cost : -cost * 1.5f;
         }
 
@@ -122,6 +130,9 @@ namespace LittleGluttonAnt.Map
             return world.IsFoodNear((node.XPos, node.YPos));
         }
     }
+    /// <summary>
+    /// 寻路用到的节点，存储世界节点，经过的总代价，是不是毕业了，估计代价，以及可以和其他节点比较
+    /// </summary>
     public class WayNode : IComparable<WayNode>, IEquatable<WayNode>
     {
         public WorldNode node { get; private set; }
@@ -142,6 +153,11 @@ namespace LittleGluttonAnt.Map
             parent = null;
             closed = false;
         }
+        /// <summary>
+        /// 和其他节点比较，比对面大返回1，小返回-1，一样返回0
+        /// </summary>
+        /// <param name="other"></param>
+        /// <returns></returns>
         public int CompareTo(WayNode other)
         {
             if (other is null) return 1;
