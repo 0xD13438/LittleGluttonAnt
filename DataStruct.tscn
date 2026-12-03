@@ -2,15 +2,20 @@
 
 [ext_resource type="Script" uid="uid://cqn2yuy3pp5rq" path="res://GameManager.cs" id="1_nix05"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_w1qhh"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_0"]
+sky_top_color = Color(0.25, 0.45, 0.8, 1)
+sky_horizon_color = Color(0.7, 0.82, 0.95, 1)
+ground_bottom_color = Color(0.15, 0.15, 0.18, 1)
+ground_horizon_color = Color(0.7, 0.82, 0.95, 1)
 
 [sub_resource type="Sky" id="Sky_uqv50"]
-sky_material = SubResource("ShaderMaterial_w1qhh")
+sky_material = SubResource("ProceduralSkyMaterial_0")
 
 [sub_resource type="Environment" id="Environment_jre5i"]
 background_mode = 2
 sky = SubResource("Sky_uqv50")
-ambient_light_color = Color(0.2, 0.2, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.36, 0.4, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8jovo"]
 size = Vector3(128, 1, 128)
@@ -19,12 +24,14 @@ size = Vector3(128, 1, 128)
 script = ExtResource("1_nix05")
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1468499302]
-transform = Transform3D(1, 0, 0, 0, 0.7071068, -0.7071068, 0, 0.7071068, 0.7071068, 64, 100, 100)
+transform = Transform3D(1, 0, 0, 0, 0.7071068, 0.7071068, 0, -0.7071068, 0.7071068, 0, 100, 100)
 current = true
+fov = 70.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=184963534]
-transform = Transform3D(0.8660254, 0.35355338, 0.35355338, 0, 0.70710677, -0.70710677, -0.5, 0.6123724, 0.6123724, 0, 0, 0)
-light_energy = 16.0
+transform = Transform3D(0.7071068, 0.5, -0.5, 0, 0.7071068, 0.7071068, 0.7071068, -0.5, 0.5, 0, 0, 0)
+light_energy = 1.4
+shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1096110517]
 environment = SubResource("Environment_jre5i")

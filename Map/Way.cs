@@ -104,19 +104,6 @@ namespace LittleGluttonAnt.Map
 
         /// <summary>
         /// 相邻两格之间的高度代价：上坡按 1.0 倍，下坡按 1.5 倍。
-        ///
-        /// 【修正】原来这里对"目标格是水面"有一个特判 cost = |from.hight|。
-        /// 那是"按水深计价"的思路，但本项目根本不存水深 —— 所有水格的高度都是
-        /// WATER_LEVEL(0)，荷叶是 WATER_LEVEL + 0.1。所以那个特判实际算出来的是
-        /// "岸边到水面的落差"，而且取了绝对值之后永远走"上坡"分支（x1.0），
-        /// 和走陆地时的"下坡更贵（x1.5）"自相矛盾。
-        ///
-        /// 现在统一成一句：代价 = 目标格高度 - 当前格高度。
-        /// 水面和荷叶只是高度不同的普通表面，入水/出水的代价自然等于真实高差；
-        /// 从高岸跳进水里也会和其它下坡一样被算作"落差"，和摔落伤害的判定口径一致。
-        ///
-        /// 注：from / next 是否属于本世界由调用方 getPathCost 已经校验过，
-        /// 这里不重复校验（那是热路径，每次校验要走两次 getWorldNode）。
         /// </summary>
         private static float getHightCost(WorldNode from, WorldNode next)
         {
@@ -128,14 +115,7 @@ namespace LittleGluttonAnt.Map
         }
 
         /// <summary>
-        /// 这一格是否"紧挨着食物"（含自己这一格）。
-        ///
-        /// 【B8】原来这里是遍历 world.foodPos 的 10 个槽位、逐个数曼哈顿距离。
-        /// 而这个方法在 A* 的热路径上：每扩展一个节点、每看一个邻居都要问一次。
-        /// 现在改成查 World 里的 bool 网格：一次数组下标，O(1)。
-        /// 语义完全等价 —— "曼哈顿距离 <= 1" 就是"自己 + 上下左右四格"。
-        ///
-        /// 注：node 是否属于本世界由 getNodeCost 已经校验过，这里不重复校验。
+        /// 这一格是否"紧挨着食物"（含自己这一格）
         /// </summary>
         private static bool isNearFood(World world, WorldNode node)
         {

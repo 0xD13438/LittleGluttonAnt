@@ -9,7 +9,7 @@ namespace LittleGluttonAnt.Map
     public class WorldGenerator
     {
         public const int WORLD_SIZE = 128;
-        public const float MIN_HEIGHT = -8f;
+        public const float MIN_HEIGHT = -12f;
         public const float MAX_HEIGHT = 24f;
         public const float WATER_LEVEL = 0f;
         public const float GRASS_THRESHOLD = 0.58f;
@@ -17,7 +17,7 @@ namespace LittleGluttonAnt.Map
         /// <summary>
         /// 地形生成算法，用了Godot库
         /// 很显然这个和课程内容没什么关系，而且我也不太熟悉Godot所以这部分是AI帮我写的
-        /// 大概是这样子：高度在-4到24之间，然后高度小于0的全部换成水（水面高度是0），其它的是地面，草地作为比较大的斑块放在地面上
+        /// 大概是这样子：高度在 -12 到 24 之间，然后高度小于 0 的全部换成水（水面高度是 0），其它的是地面，草地作为比较大的斑块放在地面上
         /// 接下来随机选取10-20个grass或者ground作为陷阱
         /// 最后返回128*128的WorldNode数组
         /// </summary>
@@ -29,7 +29,7 @@ namespace LittleGluttonAnt.Map
             {
                 Seed = seed,
                 NoiseType = FastNoiseLite.NoiseTypeEnum.Perlin,
-                Frequency = 0.010f,
+                Frequency = 0.045f,
                 FractalType = FastNoiseLite.FractalTypeEnum.Fbm,
                 FractalOctaves = 4,
             };
@@ -37,7 +37,7 @@ namespace LittleGluttonAnt.Map
             {
                 Seed = seed + 10000,
                 NoiseType = FastNoiseLite.NoiseTypeEnum.Perlin,
-                Frequency = 0.015f,
+                Frequency = 0.035f,
                 FractalType = FastNoiseLite.FractalTypeEnum.Fbm,
                 FractalOctaves = 2,
             };

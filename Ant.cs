@@ -137,7 +137,11 @@ namespace LittleGluttonAnt
                 return;
             }
 
-            WorldNode currentNode = getCurrentNode();
+            if (!TryGetCurrentNode(out WorldNode currentNode))
+            {
+                Die(DamageType.OutOfWorld);
+                return;
+            }
 
             // 摔落伤害：走下一步之前，判断高度差
             float heightDiff = currentNode.hight - nextNode.hight;
@@ -166,13 +170,13 @@ namespace LittleGluttonAnt
 
             world.TryRemoveFood(pos);
             foodEaten++;
-            if (foodEaten >= World.MAX_FOOD) state = AntState.Full;   // 吃满 10 个，赢了
+            if (foodEaten >= World.MAX_FOOD) setState(AntState.Full);   // 吃满 10 个，赢了
             return true;
         }
 
         private void TryFindPathToFood()
         {
-            state = AntState.Idle;
+            setState(AntState.Idle);
             path = null;
 
             // 没有食物 = 真正的空闲，连排序都不用做（A7）
@@ -195,7 +199,7 @@ namespace LittleGluttonAnt
                     path = newPath;
                     pathIndex = 1;      // 第 0 个是起点，下一步走 1
                     pathTarget = food;
-                    state = AntState.Moving;
+                    setState(AntState.Moving);
                     return;
                 }
             }
@@ -207,7 +211,8 @@ namespace LittleGluttonAnt
 
         public void hurt(float damage, DamageType type)
         {
-            if (state == AntState.Dead) return;   // 已经死了就不再重复结算
+            // 终态（Dead / Full）不再结算伤害，和 Die 里的守卫保持一致
+            if (state == AntState.Dead || state == AntState.Full) return;
             if (damage < 0) damage = 0;
             health -= damage;
             if (health <= 0) Die(type);
@@ -220,10 +225,23 @@ namespace LittleGluttonAnt
         private void Die(DamageType type)
         {
             if (state == AntState.Dead || state == AntState.Full) return;
-            state = AntState.Dead;
             deathCause = type;
             health = 0;
+            setState(AntState.Dead);
         }
+
+        /// <summary>
+        /// 唯一的状态迁移入口。
+        /// 把"终态不可离开"这条规则集中在这里保证，
+        /// 而不是靠每个调用点自己记得写 if 判断。
+        /// </summary>
+        private void setState(AntState next)
+        {
+            if (state == AntState.Dead || state == AntState.Full) return;
+            state = next;
+        }
+
+        public bool TryGetCurrentNode(out WorldNode node) => world.TryGetWorldNode(pos, out node);
 
         public WorldNode getCurrentNode() => world.getWorldNode(pos);
     }
