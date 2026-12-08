@@ -40,3 +40,9 @@ desktop.ini
 # ---------- 其它临时文件 ----------
 *.log
 *.tmp
+
+# ------项目输出------
+data_LittleGluttonAnt_windows_x86_64/
+*.exe
+*.pck
+*.cfg

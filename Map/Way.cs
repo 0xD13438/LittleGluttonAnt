@@ -119,7 +119,7 @@ namespace LittleGluttonAnt.Map
 
             // 上坡：cost>=0，按1.0倍
             // 下坡：cost<0，按1.5倍
-            return cost >= 0.0f ? cost : -cost * 1.5f;
+            return cost >= 0.0f ? cost * 3.0f : -cost * 3.6f;
         }
 
         /// <summary>
